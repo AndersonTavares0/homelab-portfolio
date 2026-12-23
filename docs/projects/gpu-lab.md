@@ -1,21 +1,19 @@
 # Sharing a GPU safely
 
-**Problem:** production inference and interactive experiments share one GPU, but interrupted acquisition or late cleanup can leave ownership uncertain.
+[Portfolio home](../../README.md) · [Architecture](../architecture.md) · [GPU lifecycle](../experiments/gpu-lab.md)
 
-**Decision:** a single lifecycle controller coordinates exclusive use. Stale operations cannot release a newer session, and uncertain ownership is treated as unavailable until resolved.
+## Problem
+
+Inference and interactive experiments needed turns on one GPU. An interrupted handoff could leave ownership uncertain, and delayed cleanup from an older session could interfere with a newer one.
 
 ## Lifecycle and isolation
 
-The documented state transition is inference → acquisition → interactive lab → cleanup → restored inference. Each attempt has a unique generation so that delayed cleanup from an earlier session cannot release a newer one. The lab workload runs inside a transient systemd/Podman containment boundary; acquisition is complete only after the workload's placement in that boundary is verified.
+The design gives one lifecycle controller the authority to assign the resource. A session has its own ownership identity so delayed operations can be recognized. Cleanup is repeatable and includes a check that the old workload has stopped before inference is restored.
 
-Cleanup is designed as one repeatable operation: stop the lab workload, prove it is gone, then restore and validate the inference workload. If the controller cannot prove ownership or cleanup, it quarantines the resource instead of assuming it is safe to reuse. This fail-closed behavior trades availability for avoiding overlapping or stale owners.
+Holding the resource unavailable when cleanup cannot be verified can interrupt both workloads. The design accepts that cost to avoid handing off a resource with uncertain ownership.
 
-**Evidence:** historical checks exercised interrupted acquisition, disconnect, stale release, cleanup, and later reacquisition. The project notes also describe a containment boundary around the interactive workload.
+## Evidence and limits
 
-**Source dates:** 2026-10-07 and 2026-10-09.
+Historical tests in October 2026 exercised interrupted acquisition, disconnects, late release, and subsequent reacquisition. Those checks show how the controller handled recovery in the tested paths. The record leaves end-user job completion and performance open.
 
-**Limit:** the normal remote job path was not validated in the recorded work. Historical recovery checks do not establish current assignment, performance, or service health.
-
-**Lesson:** prove ownership both when a workload acquires a resource and when it releases it. Cleanup is part of the safety boundary, not housekeeping.
-
-See the [GPU Lab overview](../experiments/gpu-lab.md) for the lifecycle diagram.
+**Lesson.** Ownership and cleanup both need proof before another workload can use the resource.

@@ -1,17 +1,19 @@
 # Decoupling feed delivery from inference
 
-**Problem:** a feed relay depended on local inference even though forwarding entries did not require a model. That dependency coupled a routine notification path to a shared compute resource.
+[Portfolio home](../../README.md) · [Architecture](../architecture.md)
 
-**Decision:** one recorded revision removed inference and ranking from delivery, keeping the relay focused on filtering, deduplication, and forwarding.
+## Problem
+
+Delivering a routine feed digest depended on a local model even when the reader only needed the original entries. That tied delivery to a scarce shared resource.
 
 ## Trade-off
 
-The relay retained URL/title deduplication and a digest queue while dropping translation and model-based ranking from the delivery path. Entries were forwarded in their original language and selection relied on source and recency rules. This made that revision less dependent on GPU availability, at the cost of less enriched messages. A later owner-provided note records that model-backed processing returned, so this is a record of one design iteration rather than a current architecture claim.
+One revision separated delivery from enrichment. The relay selected and deduplicated entries before sending them in their original language. That reduced the dependencies needed to forward news and gave up model-assisted ranking and translation in that revision.
 
-**Evidence:** the operation record describes a successful compile, a service restart, and a signed request that exercised an empty-entry path without posting a message.
+A later revision brought back model-backed processing. This case records the trade-off in the simpler design, including what the receiver gained and lost.
 
-**Source date:** 2026-10-07. A subsequent owner-provided note records a later revision that reintroduced model-backed processing.
+## Evidence and limits
 
-**Limit:** the check did not measure throughput or prove current delivery. A later note records model-backed processing being reintroduced, so this change is not presented as the current architecture.
+A historical check in October 2026 compiled the relay and exercised the empty-input path. The test ended before sending any message. Populated digests, delivery, and throughput would need a different test.
 
-**Lesson:** remove a dependency only after defining the core delivery contract and trade-offs. Historical project records should preserve revision boundaries rather than flattening changes into one supposedly current design.
+**Lesson.** Define what delivery has to guarantee before making it depend on enrichment.
