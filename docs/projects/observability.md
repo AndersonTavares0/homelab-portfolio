@@ -1,19 +1,25 @@
 # Making telemetry failures visible
 
-**Problem:** a local collector could succeed while a separate heartbeat was not received. A successful scheduled process did not prove successful delivery.
+[Portfolio home](../../README.md) · [Architecture](../architecture.md) · [Operations](../operations.md)
 
-**Decision:** track freshness and failure state alongside the last known value, and make delivery errors visible instead of suppressing them.
+## Problem
+
+A scheduled collector could finish successfully while a separate monitor never received its heartbeat. A dashboard could also retain a good value after the source stopped responding.
 
 ## What changed
 
-The collector keeps the last successful value but marks it with freshness and an error class, so a stale sample is not silently presented as current. Sources are assessed independently, allowing one failing source to remain visible without discarding unrelated observations. Heartbeat receipt is tracked separately from collection success: one confirms that a local job ran, while the other confirms delivery to its monitor.
+I tracked the last known value, when it was observed, and whether the monitor received a heartbeat as separate signals. Failures can then stay visible without erasing a useful previous measurement.
 
-This makes the dashboard a record of both a value and the confidence that it is current. It also means an error must stay visible through the scheduling and delivery layers instead of being converted into a successful process exit.
+| Question | Signal |
+| --- | --- |
+| What did the source last report? | Last good value |
+| Is that observation recent? | Timestamp and freshness |
+| Did the monitor hear from the job? | Heartbeat receipt |
 
-**Evidence:** historical notes record a corrected heartbeat path, a successful manual collection, and a dashboard query correction. These are dated observations, not current monitoring status.
+An operator has more signals to interpret, but a stale reading or missed heartbeat now has a visible meaning of its own.
 
-**Source dates:** 2026-09-14 and 2026-10-06.
+## Evidence and limits
 
-**Limit:** no long-term delivery rate or current dashboard/monitor health is established. The records do not support drawing direct data-flow edges between every named observability component.
+Records from September and October 2026 describe a successful manual collection, a corrected heartbeat path, and a dashboard query correction. Long-term delivery rates were outside those checks.
 
-**Lesson:** value, age, and delivery are separate signals. Keep them separate so stale data cannot look current and a passing timer cannot stand in for receipt.
+**Lesson.** A scheduled job and its consumer each need a way to report what happened.

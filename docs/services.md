@@ -1,16 +1,13 @@
 # Services and roles
 
-This is a guide to components named in the project records, not a live catalogue. A mention does not mean a service is currently running or that its placement and integrations have been verified.
+This reference explains technologies mentioned in the cases. It groups them by responsibility so readers can relate a tool to the problem it helps solve.
 
-| Area | Components | Documented role |
-|---|---|---|
-| Virtualization | Proxmox VE | Platform referenced by the automation and infrastructure records. |
-| Automation | Semaphore, Ansible | Launching versioned playbooks and separating inspection from changes. |
-| Alert delivery | CrowdSec, a Python relay, Telegram | A historical notification path designed to keep sensitive destination data out of plugin errors. |
-| Feed delivery | Miniflux, a Python relay, Discord | A historical project to forward feed entries; the inference dependency changed across revisions. |
-| Observability | Grafana, Loki, Uptime Kuma, telemetry collector | Dashboards, logs, and heartbeat/freshness observations described in separate records. Direct ingestion paths are not inferred. |
-| Shared compute | Linux, systemd, Podman, GPU | Lifecycle and containment components described by the GPU Lab project. |
+[Portfolio home](../README.md) · [Architecture](architecture.md) · [Infrastructure](infrastructure.md)
 
-The owner has also described an LGTM stack. The retained project evidence discusses Grafana and Loki, but does not establish current use or data paths for every LGTM component. Docker is owner-reported; the available records do not map it to a specific service.
-
-For the reasoning and evidence behind each integration, see [Architecture](architecture.md) and [Project records](projects/).
+| Responsibility | Examples | Where to read about the decision |
+| --- | --- | --- |
+| Virtualization and workloads | Proxmox VE, Linux, Podman | [Infrastructure](infrastructure.md) |
+| Reviewable automation | Ansible and Semaphore | [Automation](projects/automation.md) |
+| Shared access to compute | Linux service supervision and container isolation | [GPU lifecycle](experiments/gpu-lab.md) |
+| Metrics, logs, and heartbeats | Grafana, Loki, Uptime Kuma | [Observability](projects/observability.md) |
+| Event and feed delivery | Small Python relays and external notification services | [Alert relay](projects/alert-delivery.md), [feed relay](projects/rss-relay.md) |

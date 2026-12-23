@@ -1,41 +1,37 @@
 # Architecture
 
-This is a map of documented project relationships, not a physical network diagram or current service inventory. It focuses on what each project connects and why. It omits addresses, machine names, management surfaces, and any path not supported by the retained notes.
+The five cases operate at different boundaries. The diagrams show the responsibility of each component in a recorded design, using generic roles for services and execution paths.
+
+[Portfolio home](../README.md) · [Infrastructure](infrastructure.md) · [Operations](operations.md)
+
+## Reading the diagrams
+
+### Change and ownership
+
+The automation design asks what an operation can change. The compute design asks who can own a shared resource. In both cases, one component makes the decision before a workload proceeds.
 
 ```mermaid
 flowchart TB
-    subgraph ops["Automation"]
-        Semaphore --> Ansible -->|read-only facts in the recorded run| Proxmox
+    accTitle: Decisions Before Work Proceeds
+    accDescr: Automation classifies a request before selecting an operation. A lifecycle controller verifies ownership before handing off a shared resource.
+    subgraph change["Infrastructure change"]
+        request["Requested operation"] --> review["Review scope and effect"]
+        review --> execution["Inspect, simulate, or apply"]
     end
-
-    subgraph notify["Alert delivery · historical record"]
-        CrowdSec --> Relay["Local alert relay"] --> Telegram
-    end
-
-    subgraph feeds["Feed delivery · historical revisions"]
-        Miniflux --> RelayRSS["RSS relay"] --> Discord
-    end
-
-    subgraph compute["GPU resource lifecycle"]
-        Controller["Single lifecycle controller"] -->|coordinates exclusive use| GPU
-        Inference -->|uses| GPU
-        Lab["Interactive lab workload"] -->|uses during a lease| GPU
-    end
-
-    subgraph observe["Observability · no direct edges established here"]
-        Collector["Telemetry collector"]
-        UptimeKuma["Uptime Kuma"]
-        Grafana
-        Loki
+    subgraph compute["Shared compute"]
+        workload["Workload request"] --> controller["Lifecycle controller"]
+        controller --> handoff["Verified resource handoff"]
     end
 ```
 
-## Reading the diagram
+Read the [automation design](projects/automation.md) for the write boundary and the [GPU Lab lifecycle](experiments/gpu-lab.md) for what happens when a handoff is interrupted.
 
-- **Automation:** a recorded workflow used Semaphore to launch Ansible; one validation collected facts from Proxmox without reporting changes. It does not establish the current workflow or a general network route.
-- **Alerts:** a project record describes CrowdSec notifications passing through a small relay before reaching Telegram. The page describes the design and historical checks, not the current deployment.
-- **Feeds:** the relay has changed over time. One recorded revision removed inference from the delivery path; a later note says model-backed processing was reintroduced. The current data flow is not established here.
-- **GPU:** the project describes inference and an interactive lab sharing one GPU, with one controller arbitrating lifecycle. This is a resource relationship, not a network connection. The device model is recorded as GTX 1050 Ti in owner-provided notes; current assignment and inference health are not verified.
-- **Observability:** Grafana, Loki, Uptime Kuma, and a telemetry collector appear in the records. No edge is drawn where direct data flow could not be established.
+### Collection and delivery
 
-The diagram intentionally avoids physical layout and network segmentation. Those details add exposure without being necessary to explain the engineering decisions documented here.
+The telemetry case distinguishes the sampled value from its age and delivery status. The relay cases give the relay a narrow responsibility so that the delivery path can be reasoned about and tested independently.
+
+| Case | Conceptual path | Boundary |
+| --- | --- | --- |
+| [Observability](projects/observability.md) | Observation → freshness assessment → display | A value carries its freshness. A separate monitor records receipt. |
+| [Alert delivery](projects/alert-delivery.md) | Event → filtered notification → destination | The relay handles destination details and limits information in errors. |
+| [Feed delivery](projects/rss-relay.md) | Feed → selection and deduplication → digest | One historical revision kept delivery independent of enrichment. |

@@ -1,17 +1,19 @@
 # Automation with a review boundary
 
-**Problem:** inspection, update prediction, and package changes have different risk. Combining them makes it difficult to tell what a run is permitted to do.
+[Portfolio home](../../README.md) · [Architecture](../architecture.md) · [Automation workflow](../automation.md)
 
-**Decision:** use Semaphore to launch versioned Ansible playbooks with distinct paths for read-only facts, update simulation, and manually guarded changes.
+## Problem
+
+Collecting system facts, previewing updates, and changing software carry different risks. A single task that handles all three can make the effect of a run difficult to review.
 
 ## How the pieces fit
 
-Semaphore is the execution interface; Ansible contains the versioned tasks and target definitions. The separation is intentional: collecting facts should not have the same effect or authority as applying updates. A preview remains a review aid, and a separate human action is needed before a change path runs.
+I used Semaphore to launch versioned Ansible playbooks. Inspection collects facts, simulation previews updates, and a separate job applies changes. That structure makes the point where a task can write to a system visible during review.
 
-**Evidence:** a historical validation collected facts and simulated updates without reporting package changes or reboots.
+The split adds a deliberate handoff between preview and apply. That gives the operator a chance to review the predicted impact alongside the target and expected result.
 
-**Source date:** 2026-10-09.
+## Evidence and limits
 
-**Limit:** the record does not establish successful application, rollback behavior, or current configuration. A simulation is not evidence that a later change succeeded.
+A historical validation in October 2026 collected facts and simulated updates without reporting package changes or reboots. The record establishes what those two runs did. Apply and rollback behavior would require their own checks.
 
-**Lesson:** define and review the write boundary before automation can mutate a system. Keep host inventories, access methods, credential scopes, and exact policy out of the public record.
+**Lesson.** Define the write boundary in the automation and verify changes after applying them.

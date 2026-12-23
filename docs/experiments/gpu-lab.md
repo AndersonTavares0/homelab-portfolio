@@ -1,33 +1,32 @@
 # GPU Lab
 
-The GPU Lab explores how to share one consumer GPU between inference and interactive experiments without allowing a stale session to disrupt another workload.
+The GPU Lab explores how inference and interactive experiments can take turns using the same resource. A single lifecycle controller is responsible for deciding whether the resource can change hands.
 
-The project notes identify a GTX 1050 Ti and describe production inference alongside an interactive Linux/Podman workload. The architecture uses one lifecycle controller to coordinate exclusive access. This page describes the design recorded in the project notes; it is not a claim about current device assignment or live service health.
+[Portfolio home](../../README.md) · [Architecture](../architecture.md) · [Case study](../projects/gpu-lab.md)
 
 ## Lifecycle
 
+Once a lab session ends or is interrupted, the controller verifies cleanup before returning the resource to inference. When that verification fails, the system holds the resource unavailable for review.
+
 ```mermaid
 stateDiagram-v2
+    accTitle: Shared Compute Ownership Lifecycle
+    accDescr: A handoff starts with acquisition, proceeds to a lab session when ownership is verified, and restores inference after cleanup. Unverified cleanup leaves the resource unavailable.
+    state "Lab session" as Lab
+    state "Held for review" as Unavailable
     [*] --> Inference
-    Inference --> Acquiring: request lab lease
-    Acquiring --> Lab: ownership boundary verified
-    Acquiring --> Recovering: acquisition interrupted
-    Lab --> Recovering: release, disconnect, or failure
-    Recovering --> Inference: cleanup and restoration verified
-    Recovering --> Quarantined: ownership cannot be proven
-    Quarantined --> [*]
+    Inference --> Acquiring: Request lab access
+    Acquiring --> Lab: Verify ownership
+    Acquiring --> Recovering: Acquisition interrupted
+    Lab --> Recovering: Session ends or fails
+    Recovering --> Inference: Verify cleanup and restoration
+    Recovering --> Unavailable: Verification fails
 ```
-
-The controller is the single authority for transitions. A stale operation must not release a newer session. When ownership cannot be established, the design records a closed/quarantined state instead of guessing that the resource is safe to reuse.
 
 ## Isolation and recovery
 
-The historical implementation used a transient systemd service and a rootless Podman workload. A session was considered acquired only after its containment boundary was checked. Cleanup was designed to be repeatable and to verify that the workload had stopped before restoring inference.
-
-The project record includes historical checks for interrupted acquisition, disconnect, stale release, and reacquisition. The normal remote job path was not validated in that record. These checks show what was exercised at that point; they do not establish current behavior, performance, or uptime.
+The recorded design gives each session its own ownership identity. A delayed operation from an earlier session can be recognized even if a new one has already started. The isolated workload is considered acquired once its placement is verified.
 
 ## What I learned
 
-Resource sharing is primarily an ownership and recovery problem. Proving the boundary during acquisition is not enough; cleanup must also prove that the old workload is gone before the next one proceeds. Unknown state should remain unavailable until it can be resolved safely.
-
-For the concise project record and its evidence boundary, see [Sharing a GPU safely](../projects/gpu-lab.md).
+The resource handoff has two checks. The first establishes ownership. The second verifies the old workload is gone and the resource can serve another workload. The [historical tests](../projects/gpu-lab.md#evidence-and-limits) exercised these checks during interruption and reuse.
