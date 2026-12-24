@@ -18,6 +18,16 @@ I tracked the last known value, when it was observed, and whether the monitor re
 
 An operator has more signals to interpret, but a stale reading or missed heartbeat now has a visible meaning of its own.
 
+## Example readings
+
+These synthetic readings illustrate how an operator can interpret the signals together.
+
+| Scenario | Last good value | Sample age | Heartbeat | Operator readout |
+| --- | --- | --- | --- | --- |
+| Normal run | Available | Recent | Received | The value and the delivery path are current. |
+| Source unavailable | Available | Stale | Received | The scheduled job can reach its monitor, but the retained value is old. |
+| Heartbeat missing | Available | Recent | Missing | A recent value exists. The monitor did not confirm receipt from the job. |
+
 ## Evidence and limits
 
 Records from September and October 2026 describe a successful manual collection, a corrected heartbeat path, and a dashboard query correction. Long-term delivery rates were outside those checks.
