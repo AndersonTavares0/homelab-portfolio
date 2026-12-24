@@ -24,12 +24,13 @@ These synthetic readings illustrate how an operator can interpret the signals to
 
 | Scenario | Last good value | Sample age | Heartbeat | Operator readout |
 | --- | --- | --- | --- | --- |
-| Normal run | Available | Recent | Received | The value and the delivery path are current. |
-| Source unavailable | Available | Stale | Received | The scheduled job can reach its monitor, but the retained value is old. |
-| Heartbeat missing | Available | Recent | Missing | A recent value exists. The monitor did not confirm receipt from the job. |
+| Recent value and heartbeat | Available | Recent | Received | The sample is recent and the monitor recorded receipt. Service health requires a separate check. |
+| Stale value and heartbeat | Available | Stale | Received | The monitor heard from the job. The cause of the stale sample still needs investigation. |
+| Recent value without heartbeat | Available | Recent | Missing | The sample is recent. Receipt is unconfirmed. |
+| Heartbeat before first sample | Unavailable | Unknown | Received | The monitor recorded receipt. There is no sample to assess. |
 
 ## Evidence and limits
 
-Records from September and October 2026 describe a successful manual collection, a corrected heartbeat path, and a dashboard query correction. Long-term delivery rates were outside those checks.
+Records from September and October 2026 describe a successful manual collection, a corrected heartbeat path, and a dashboard query correction. The check to extend this evidence would observe actual receipt at the monitor and verify that the display marks retained measurements stale during a simulated source failure. The historical checks leave long-term delivery rates open.
 
 **Lesson.** A scheduled job and its consumer each need a way to report what happened.

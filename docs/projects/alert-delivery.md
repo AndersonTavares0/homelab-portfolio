@@ -14,6 +14,6 @@ The relay adds a component to maintain. In exchange, deciding which information 
 
 ## Evidence and limits
 
-Historical checks in October 2026 used a simulated failure and a test notification. They exercised the success path and one error path. Other error paths and ongoing delivery would need separate coverage.
+Historical checks in October 2026 used a simulated failure and a test notification. They exercised the success path and one error path. A useful acceptance check inspects both sides of the relay. The test destination should receive the intended summary, and synthetic sensitive values should stay out of visible failure output. Additional error cases and ongoing delivery require separate coverage.
 
 **Lesson.** Design and test failure output with synthetic values.
