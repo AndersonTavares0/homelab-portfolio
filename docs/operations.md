@@ -13,4 +13,6 @@ These are practices illustrated by the homelab's case studies. The evidence desc
 | Can the system recover after interruption? | Establish a known state and verify cleanup before another workload starts. | [GPU Lab](projects/gpu-lab.md) |
 | Do failures expose sensitive data? | Exercise the error path with synthetic values before trusting the integration. | [Alert delivery](projects/alert-delivery.md) |
 
+See the [evidence guide](evidence.md) for the checks behind these cases and examples of what would require further validation.
+
 A runbook for a change should record its target, expected behavior, validation and recovery steps. The public cases focus on the reasoning and evidence behind those steps.

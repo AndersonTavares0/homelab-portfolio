@@ -14,6 +14,6 @@ The split adds a deliberate handoff between preview and apply. That gives the op
 
 ## Evidence and limits
 
-A historical validation in October 2026 collected facts and simulated updates without reporting package changes or reboots. The record establishes what those two runs did. Apply and rollback behavior would require their own checks.
+A historical validation in October 2026 collected facts and simulated updates without reporting package changes or reboots. To verify an apply, compare the resulting system state with the intended update. To verify rollback, check that the earlier state is restored. Each outcome needs a separate observation.
 
 **Lesson.** Define the write boundary in the automation and verify changes after applying them.

@@ -1,38 +1,43 @@
-# Homelab · Engineering portfolio
+# Homelab engineering portfolio
 
-**Infrastructure experiments in automation, observability, and local compute.**
+**What proves that an infrastructure change worked?**
 
-I'm Anderson Tavares, a Software Engineering and Data Science student. I use this lab to check whether infrastructure changes work when a job fails or a service loses a dependency.
+I'm Anderson Tavares, a Software Engineering and Data Science student. I use this lab to explore what happens when an operation is interrupted, a measurement goes stale, or an integration loses a dependency.
 
-[Engineering projects](#selected-engineering-work) · [Architecture](docs/architecture.md) · [Operations](docs/operations.md) · [GitHub profile](https://github.com/AndersonTavares0)
+[Case studies](#selected-engineering-work) · [Evidence guide](docs/evidence.md) · [Architecture](docs/architecture.md) · [GitHub profile](https://github.com/AndersonTavares0)
 
 ## Selected engineering work
 
-| Case study | Design decision | What the project checked |
-| --- | --- | --- |
-| [Sharing a GPU safely](docs/projects/gpu-lab.md) | Give one controller responsibility for assigning and reclaiming a shared resource. | Interrupted sessions, late release, and reacquisition. |
-| [Automation with a review boundary](docs/projects/automation.md) | Run inspection, simulation, and changes through separate paths. | Facts and update previews without reported package changes. |
-| [Making telemetry failures visible](docs/projects/observability.md) | Track sample age and monitor receipt independently of job success. | A successful collection and a corrected heartbeat path. |
-| [Safer alert delivery](docs/projects/alert-delivery.md) | Keep destination credentials behind a relay that limits error details. | A test notification and a simulated delivery failure. |
-| [Decoupling feed delivery from inference](docs/projects/rss-relay.md) | Keep forwarding independent of optional enrichment in one design iteration. | The empty-input path for that revision. |
+### Making a safe change
 
-Each case describes the trade-off and the limits of a historical check. The portfolio presents design evidence from specific revisions.
+- [Automation with a review boundary](docs/projects/automation.md) separates inspecting a system, previewing an update, and applying a change.
+- [Sharing a GPU safely](docs/projects/gpu-lab.md) examines how a shared resource can change hands after an interruption.
 
-## How the lab is organized
+### Verifying what people receive
 
-The cases cover three kinds of engineering work. Each starts with a decision the design has to make.
+- [Making telemetry failures visible](docs/projects/observability.md) shows why a recent measurement and a received heartbeat answer different questions.
+- [Safer alert delivery](docs/projects/alert-delivery.md) examines what a notification relay reveals on a test delivery and one simulated failure.
+- [Decoupling feed delivery from inference](docs/projects/rss-relay.md) studies what a feed relay gains and gives up when delivery and enrichment are independent.
+
+<a name="how-the-lab-is-organized"></a>
+
+## Choosing evidence
+
+I start with the behavior I need to see after making a change. That determines whether a check needs to observe the local operation, its consumer, or recovery after interruption.
 
 ```mermaid
 flowchart TB
-    accTitle: Three Homelab Practice Areas
-    accDescr: Change management covers automation, runtime ownership covers shared compute, and operational evidence covers telemetry and integrations.
-    lab["Homelab engineering"]
-    lab --- changes["Change management<br/>Plan and review operations"]
-    lab --- runtime["Runtime ownership<br/>Coordinate shared compute"]
-    lab --- evidence["Operational evidence<br/>Check freshness and delivery"]
+    accTitle: Choosing Evidence for a Change
+    accDescr: Start with the intended outcome. Choose a check that observes local behavior, receipt by a consumer, or recovery after interruption.
+    outcome["What must work?"] --> local["Local operation"]
+    outcome --> delivery["Result reaches a consumer"]
+    outcome --> recovery["Work resumes after interruption"]
+    local --> readback["Observe the resulting state"]
+    delivery --> receipt["Verify receipt"]
+    recovery --> retry["Exercise cleanup and retry"]
 ```
 
-The [architecture guide](docs/architecture.md) shows how the pieces work together in each case.
+The [evidence guide](docs/evidence.md) compares the recorded checks across the five projects and what each leaves open.
 
 ## Technology stack
 
@@ -48,10 +53,8 @@ See [infrastructure](docs/infrastructure.md) and [service roles](docs/services.m
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) for a conceptual map of the case studies.
-- [Automation](docs/automation.md) and [operations](docs/operations.md) for review, validation, and recovery practices.
-- [GPU Lab](docs/experiments/gpu-lab.md) for the resource lifecycle and recovery diagram.
+- [Architecture](docs/architecture.md) maps the responsibilities shown in the case studies.
+- [Automation](docs/automation.md) and [operations](docs/operations.md) describe how to review changes and validate recovery.
+- [GPU lifecycle](docs/experiments/gpu-lab.md) shows the resource handoff and recovery states.
 
-Original text and diagrams are licensed under [CC BY 4.0](CONTENT-LICENSE.md).
-
-See [Contributing](CONTRIBUTING.md) for case study updates and publication review.
+Original text and diagrams are licensed under [CC BY 4.0](CONTENT-LICENSE.md). See [Contributing](CONTRIBUTING.md) for the publication review process.
