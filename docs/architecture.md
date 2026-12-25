@@ -6,21 +6,22 @@ The five cases operate at different boundaries. The diagrams show the responsibi
 
 ## Reference architecture
 
-This logical model shows the layers and responsibilities across the homelab using generic roles. It omits addresses, guest IDs, ports, hostnames, hardware models, versions, schedules, and access rules, and does not depict a physical inventory or live operational state.
+This logical model depicts a single standalone Proxmox VE host and its logical roles without addresses, guest IDs, ports, hostnames, hardware models, versions, schedules, or access rules. Attached storage volumes belong to the same physical machine (not a separate NAS).
 
-![Homelab reference architecture organized into seven color-coded logical planes (Edge, Apps, AI, Data, Automation, Observability, Sandbox), showing LAN and Tailscale remote clients entering via Caddy reverse proxy, local CA and DNS, and a host firewall, connected to a standalone Proxmox VE platform with six logical pools and external notification and feed sources.](assets/reference-architecture.svg)
+![Homelab logical reference architecture built with homelab-diagram. Left column lists eight logical planes (Edge, Apps, AI, Automation, Observability, Storage, Sandbox, Tailscale) and the legend. The top spine connects Internet to external services and the LAN router (local DNS, DHCP, firewall). LAN clients reach the host over local HTTPS; remote clients reach the host directly over a Tailscale mesh tunnel. Inside the single standalone host frame, local attached storage connects via NFS and disks to the Proxmox VE hypervisor showing generic hardware roles, three VMs (Podman Apps, Nextcloud, Hermes Agent), and a three-column pool of guests and services.](assets/reference-architecture.svg)
 
 | Plane | Responsibility |
 | --- | --- |
-| **Edge** | LAN and private mesh VPN access, internal HTTPS reverse proxy, local CA/DNS, and host firewall boundary. |
-| **Apps** | Personal cloud and isolated user-managed services running in VMs and rootless Podman. |
-| **AI** | Shared GPU access arbitrated by a lifecycle controller and priority gateway in front of `llama.cpp`. |
-| **Data** | Dedicated storage volumes, NFS shares, a separate host backup target, and snapshot/export backups. |
-| **Automation** | Reviewable Ansible/Semaphore runs, n8n workflows, Hermes assistant gateway, and small Python relays. |
-| **Observability** | Logs, metrics, active probes, push heartbeats, and hypervisor monitoring with alerting. |
-| **Sandbox** | Isolated on-demand cloud emulation, disposable study guests, and a cloud-init template. |
+| **Edge** | Caddy internal HTTPS reverse proxy, local DNS, internal CA, and LAN gateway boundary. |
+| **Apps** | Personal cloud (Nextcloud) and isolated rootless Podman services (`Glance`, `Excalidraw`, `Draw.io`, `SearXNG`, `JobSync`, `qBittorrent`). |
+| **AI** | Shared GPU access coordinated by a lifecycle controller and priority gateway in front of `llama-server` (`llama.cpp`). |
+| **Automation** | Reviewable Ansible/Semaphore runs, n8n workflows, Hermes assistant gateway, and checks/Python relays. |
+| **Observability** | Logs, metrics, active probes, push heartbeats, and hypervisor monitoring (`Grafana`, `Loki`, `Alloy`, `Prometheus`, `Uptime Kuma`, `Pulse`). |
+| **Storage** | Host-attached data volumes exported over NFS, a guarded local backup disk, and VZDump/app dump/snapshot routines. |
+| **Sandbox** | Isolated on-demand cloud emulation (`Floci`), disposable Linux study guest, and cloud-init template. |
+| **Tailscale** | Private remote mesh access terminating on the host (`Tailscale Serve`). |
 
-Generated with [homelab-diagram](https://github.com/Goblinmine/homelab-diagram) (MIT License) from the synthetic project file [reference-architecture.homelab.json](assets/reference-architecture.homelab.json). Exported with redaction enabled.
+Generated with [homelab-diagram](https://github.com/Goblinmine/homelab-diagram) (MIT License) using icons from [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons) and the synthetic source file [reference-architecture.homelab.json](assets/reference-architecture.homelab.json). Exported with redaction enabled.
 
 ## Reading the diagrams
 
