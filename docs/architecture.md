@@ -21,7 +21,7 @@ This logical model depicts a single standalone Proxmox VE host and its logical r
 | **Sandbox** | Isolated on-demand cloud emulation (`Floci`), disposable Linux study guest, and cloud-init template. |
 | **Tailscale** | Private remote mesh access terminating on the host (`Tailscale Serve`). |
 
-Generated with [homelab-diagram](https://github.com/Goblinmine/homelab-diagram) (MIT License) using icons from [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons) and the synthetic source file [reference-architecture.homelab.json](assets/reference-architecture.homelab.json). Exported with redaction enabled.
+Generated with [homelab-diagram](https://github.com/Goblinmine/homelab-diagram) (MIT License) using icons from [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons) and the official [Floci mark](https://github.com/floci-io/floci-ui) (MIT License), from the synthetic source file [reference-architecture.homelab.json](assets/reference-architecture.homelab.json). Exported with redaction enabled.
 
 ## Reading the diagrams
 
