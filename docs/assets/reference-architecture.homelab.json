@@ -2,10 +2,10 @@
   "$schema": "https://raw.githubusercontent.com/Goblinmine/homelab-diagram/v0.6.1/schema/homelab-diagram.schema.json",
   "schemaVersion": 3,
   "meta": {
-    "title": "Reference Homelab Architecture",
+    "title": "Homelab Reference Architecture",
     "labels": [
-      "Illustrative model",
-      "Generic roles only"
+      "Logical model",
+      "Generic roles only \u00b7 no IPs, IDs, ports, or hardware specs"
     ]
   },
   "redaction": {
@@ -18,36 +18,60 @@
   "theme": "dark",
   "vlans": [
     {
-      "id": "control",
-      "tag": "CONTROL",
-      "name": "Automation",
-      "subnet": "",
-      "color": "#58a6ff",
-      "note": "reviewable change boundary"
+      "id": "edge",
+      "tag": "EDGE",
+      "name": "Access & Proxy",
+      "subnet": "plane",
+      "color": "#39c5cf",
+      "note": "HTTPS, CA, firewall, VPN"
     },
     {
-      "id": "compute",
-      "tag": "COMPUTE",
+      "id": "apps",
+      "tag": "APPS",
       "name": "Workloads",
-      "subnet": "",
+      "subnet": "plane",
       "color": "#f0883e",
-      "note": "isolated runtime roles"
+      "note": "VMs & rootless containers"
     },
     {
-      "id": "signals",
-      "tag": "SIGNALS",
+      "id": "ai",
+      "tag": "AI",
+      "name": "Shared GPU",
+      "subnet": "plane",
+      "color": "#ff7b72",
+      "note": "gateway & lifecycle control"
+    },
+    {
+      "id": "data",
+      "tag": "DATA",
+      "name": "Storage & Backup",
+      "subnet": "plane",
+      "color": "#e3b341",
+      "note": "NFS shares & snapshots"
+    },
+    {
+      "id": "auto",
+      "tag": "AUTO",
+      "name": "Automation",
+      "subnet": "plane",
+      "color": "#58a6ff",
+      "note": "IaC, workflows & relays"
+    },
+    {
+      "id": "obs",
+      "tag": "OBS",
       "name": "Observability",
-      "subnet": "",
+      "subnet": "plane",
       "color": "#3fb950",
-      "note": "metrics, logs, heartbeats"
+      "note": "logs, metrics & probes"
     },
     {
-      "id": "delivery",
-      "tag": "DELIVERY",
-      "name": "Relays",
-      "subnet": "",
+      "id": "lab",
+      "tag": "LAB",
+      "name": "Sandbox",
+      "subnet": "plane",
       "color": "#bc8cff",
-      "note": "decoupled outbound delivery"
+      "note": "isolated on-demand study"
     }
   ],
   "nodes": [
@@ -55,257 +79,556 @@
       "kind": "title",
       "id": "title",
       "x": 40,
-      "y": 32
+      "y": 28
     },
     {
-      "kind": "area",
-      "id": "lab-frame",
+      "kind": "vlanTable",
+      "id": "planes",
       "x": 40,
-      "y": 148,
-      "name": "Illustrative Lab Environment",
-      "note": "logical roles · generic components only · not a physical inventory",
-      "w": 1448,
-      "h": 976
+      "y": 134
     },
     {
       "kind": "device",
-      "id": "automation-role",
-      "x": 76,
-      "y": 224,
-      "role": "other",
-      "name": "Automation & Review",
-      "type": "ROLE",
+      "id": "lan-clients",
+      "x": 546,
+      "y": 134,
+      "role": "workstation",
+      "name": "LAN Clients",
+      "type": "ACCESS",
       "icons": [
-        "glyph-shield"
-      ],
-      "vlan": "control"
-    },
-    {
-      "kind": "zone",
-      "id": "z-change",
-      "parent": "automation-role",
-      "name": "Change workflow",
-      "columns": 1
-    },
-    {
-      "kind": "item",
-      "id": "semaphore",
-      "parent": "z-change",
-      "type": "APP",
-      "name": "Semaphore",
-      "icons": [
-        "glyph-app"
-      ],
-      "note": "launches versioned runs"
-    },
-    {
-      "kind": "item",
-      "id": "ansible",
-      "parent": "z-change",
-      "type": "APP",
-      "name": "Ansible",
-      "icons": [
-        "glyph-folder"
-      ],
-      "note": "inspect · simulate · apply"
-    },
-    {
-      "kind": "device",
-      "id": "compute-role",
-      "x": 620,
-      "y": 224,
-      "role": "server",
-      "name": "Virtualization & Shared Compute",
-      "type": "ROLE",
-      "icons": [
-        "glyph-server"
-      ],
-      "vlan": "compute"
-    },
-    {
-      "kind": "zone",
-      "id": "z-compute",
-      "parent": "compute-role",
-      "name": "Runtime platform & GPU handoff",
-      "columns": 2
-    },
-    {
-      "kind": "group",
-      "id": "grp-platform",
-      "parent": "z-compute",
-      "name": "Platform & isolation",
-      "column": 0
-    },
-    {
-      "kind": "item",
-      "id": "proxmox",
-      "parent": "grp-platform",
-      "type": "HOST",
-      "name": "Proxmox VE & Linux",
-      "icons": [
-        "glyph-cluster"
-      ],
-      "note": "VMs and containers"
-    },
-    {
-      "kind": "item",
-      "id": "containers",
-      "parent": "grp-platform",
-      "type": "POD",
-      "name": "Podman & Docker",
-      "icons": [
-        "glyph-container"
-      ],
-      "note": "isolated workloads"
-    },
-    {
-      "kind": "group",
-      "id": "grp-gpu",
-      "parent": "z-compute",
-      "name": "Shared GPU handoff",
-      "column": 1
-    },
-    {
-      "kind": "item",
-      "id": "lifecycle",
-      "parent": "grp-gpu",
-      "type": "APP",
-      "name": "Lifecycle Controller",
-      "icons": [
-        "glyph-shield"
-      ],
-      "note": "verifies ownership & cleanup"
-    },
-    {
-      "kind": "item",
-      "id": "inference",
-      "parent": "grp-gpu",
-      "type": "POD",
-      "name": "Inference Workload",
-      "icons": [
-        "glyph-gpu"
-      ],
-      "note": "one active owner at a time"
-    },
-    {
-      "kind": "device",
-      "id": "observability-role",
-      "x": 620,
-      "y": 680,
-      "role": "other",
-      "name": "Observability Stack",
-      "type": "ROLE",
-      "icons": [
-        "glyph-table"
-      ],
-      "vlan": "signals"
-    },
-    {
-      "kind": "zone",
-      "id": "z-signals",
-      "parent": "observability-role",
-      "name": "Signals & freshness",
-      "columns": 1
-    },
-    {
-      "kind": "item",
-      "id": "grafana",
-      "parent": "z-signals",
-      "type": "APP",
-      "name": "Grafana",
-      "icons": [
-        "glyph-table"
-      ],
-      "note": "values and sample age"
-    },
-    {
-      "kind": "item",
-      "id": "loki",
-      "parent": "z-signals",
-      "type": "APP",
-      "name": "Loki",
-      "icons": [
-        "glyph-note"
-      ],
-      "note": "log history"
-    },
-    {
-      "kind": "item",
-      "id": "kuma",
-      "parent": "z-signals",
-      "type": "APP",
-      "name": "Uptime Kuma",
-      "icons": [
-        "glyph-antenna"
-      ],
-      "note": "separate heartbeat receipt"
-    },
-    {
-      "kind": "device",
-      "id": "relays-role",
-      "x": 1084,
-      "y": 680,
-      "role": "other",
-      "name": "Event & Feed Relays",
-      "type": "ROLE",
-      "icons": [
-        "glyph-app"
-      ],
-      "vlan": "delivery"
-    },
-    {
-      "kind": "zone",
-      "id": "z-delivery",
-      "parent": "relays-role",
-      "name": "Outbound delivery",
-      "columns": 1
-    },
-    {
-      "kind": "item",
-      "id": "feed-relay",
-      "parent": "z-delivery",
-      "type": "APP",
-      "name": "Feed Relay",
-      "icons": [
-        "glyph-cloud"
-      ],
-      "note": "Python · select & deduplicate"
-    },
-    {
-      "kind": "item",
-      "id": "alert-relay",
-      "parent": "z-delivery",
-      "type": "APP",
-      "name": "Alert Relay",
-      "icons": [
-        "glyph-shield"
-      ],
-      "note": "Python · minimal error output"
-    },
-    {
-      "kind": "device",
-      "id": "external-feeds",
-      "x": 1580,
-      "y": 500,
-      "role": "cloud",
-      "name": "Public Feed Sources",
-      "type": "EXTERNAL",
-      "icons": [
-        "glyph-cloud"
+        "glyph-desktop"
       ],
       "services": [
         {
-          "icon": "glyph-note",
-          "name": "RSS / Atom feeds",
-          "note": "external content"
+          "icon": "glyph-shield",
+          "name": "Local HTTPS",
+          "note": "trusts internal CA"
         }
       ]
     },
     {
       "kind": "device",
+      "id": "remote-clients",
+      "x": 546,
+      "y": 376,
+      "role": "workstation",
+      "name": "Remote Clients",
+      "type": "ACCESS",
+      "icons": [
+        "glyph-phone"
+      ],
+      "services": [
+        {
+          "icon": "glyph-router",
+          "name": "Tailscale",
+          "note": "private mesh VPN"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "edge",
+      "x": 1016,
+      "y": 134,
+      "role": "firewall",
+      "name": "Edge & Ingress",
+      "type": "PROXY",
+      "icons": [
+        "glyph-shield"
+      ],
+      "vlan": "edge"
+    },
+    {
+      "kind": "zone",
+      "id": "z-edge",
+      "parent": "edge",
+      "name": "Access, TLS & boundary",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "caddy",
+      "parent": "z-edge",
+      "type": "CT",
+      "name": "Caddy Reverse Proxy",
+      "icons": [
+        "glyph-router"
+      ],
+      "note": "internal HTTPS termination"
+    },
+    {
+      "kind": "item",
+      "id": "ca-dns",
+      "parent": "z-edge",
+      "type": "APP",
+      "name": "Local CA & DNS",
+      "icons": [
+        "glyph-shield"
+      ],
+      "note": "private names & root certs"
+    },
+    {
+      "kind": "item",
+      "id": "firewall",
+      "parent": "z-edge",
+      "type": "APP",
+      "name": "Host Firewall",
+      "icons": [
+        "glyph-shield"
+      ],
+      "note": "inbound access control"
+    },
+    {
+      "kind": "legend",
+      "id": "legend",
+      "x": 1528,
+      "y": 134
+    },
+    {
+      "kind": "area",
+      "id": "proxmox-area",
+      "x": 40,
+      "y": 626,
+      "w": 1412,
+      "h": 1284,
+      "name": "Proxmox VE Virtualization Platform",
+      "note": "standalone hypervisor \u00b7 VMs, LXC, Podman, Docker"
+    },
+    {
+      "kind": "device",
+      "id": "apps-role",
+      "x": 76,
+      "y": 712,
+      "role": "server",
+      "name": "Applications & Productivity",
+      "type": "POOL",
+      "icons": [
+        "glyph-container"
+      ],
+      "vlan": "apps"
+    },
+    {
+      "kind": "zone",
+      "id": "z-apps",
+      "parent": "apps-role",
+      "name": "User-facing services",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "nextcloud",
+      "parent": "z-apps",
+      "type": "VM",
+      "name": "Nextcloud",
+      "icons": [
+        "glyph-folder"
+      ],
+      "note": "personal cloud & shared mounts"
+    },
+    {
+      "kind": "item",
+      "id": "podman-host",
+      "parent": "z-apps",
+      "type": "VM",
+      "name": "Rootless Podman Host",
+      "icons": [
+        "glyph-container"
+      ],
+      "note": "isolated user-managed services",
+      "rows": [
+        {
+          "name": "Glance",
+          "note": "dashboard"
+        },
+        {
+          "name": "Excalidraw",
+          "note": "diagrams"
+        },
+        {
+          "name": "Draw.io",
+          "note": "diagrams"
+        },
+        {
+          "name": "SearXNG",
+          "note": "local search"
+        },
+        {
+          "name": "JobSync",
+          "note": "job tracker"
+        },
+        {
+          "name": "qBittorrent",
+          "note": "downloads"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "ai-role",
+      "x": 546,
+      "y": 712,
+      "role": "server",
+      "name": "AI & Shared GPU",
+      "type": "GPU",
+      "icons": [
+        "glyph-gpu"
+      ],
+      "vlan": "ai"
+    },
+    {
+      "kind": "zone",
+      "id": "z-ai",
+      "parent": "ai-role",
+      "name": "Controlled inference & handoff",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "lifecycle",
+      "parent": "z-ai",
+      "type": "APP",
+      "name": "Lifecycle Controller",
+      "icons": [
+        "glyph-shield"
+      ],
+      "note": "fencing, ownership & cleanup checks"
+    },
+    {
+      "kind": "item",
+      "id": "gpu-gateway",
+      "parent": "z-ai",
+      "type": "APP",
+      "name": "Priority Gateway",
+      "icons": [
+        "glyph-router"
+      ],
+      "note": "queues & arbitrates GPU access"
+    },
+    {
+      "kind": "item",
+      "id": "llama-server",
+      "parent": "z-ai",
+      "type": "CT",
+      "name": "llama-server (llama.cpp)",
+      "icons": [
+        "glyph-gpu"
+      ],
+      "note": "inference backend \u00b7 direct UI"
+    },
+    {
+      "kind": "item",
+      "id": "gpu-lab",
+      "parent": "z-ai",
+      "type": "POD",
+      "name": "Interactive GPU Workload",
+      "icons": [
+        "glyph-container"
+      ],
+      "note": "on demand \u00b7 one owner at a time"
+    },
+    {
+      "kind": "device",
+      "id": "storage-role",
+      "x": 1016,
+      "y": 712,
+      "role": "nas",
+      "name": "Storage & Backup",
+      "type": "DATA",
+      "icons": [
+        "glyph-pool"
+      ],
+      "vlan": "data"
+    },
+    {
+      "kind": "zone",
+      "id": "z-data",
+      "parent": "storage-role",
+      "name": "Disk ownership & recovery",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "data-shares",
+      "parent": "z-data",
+      "type": "POOL",
+      "name": "Dedicated Data Disks",
+      "icons": [
+        "glyph-hdd"
+      ],
+      "note": "owned by app VM \u00b7 shared via NFS",
+      "rows": [
+        {
+          "name": "Downloads",
+          "note": "NFS share"
+        },
+        {
+          "name": "Courses / Media",
+          "note": "NFS share"
+        },
+        {
+          "name": "Backup share",
+          "note": "NFS target"
+        }
+      ]
+    },
+    {
+      "kind": "item",
+      "id": "host-backup",
+      "parent": "z-data",
+      "type": "POOL",
+      "name": "Host Backup Disk",
+      "icons": [
+        "glyph-hdd"
+      ],
+      "note": "guarded target \u00b7 separate volume"
+    },
+    {
+      "kind": "item",
+      "id": "backup-jobs",
+      "parent": "z-data",
+      "type": "APP",
+      "name": "VZDump & App Backups",
+      "icons": [
+        "glyph-shield"
+      ],
+      "note": "snapshot archives & exports",
+      "rows": [
+        {
+          "name": "Guest VZDump",
+          "note": "daily & weekly"
+        },
+        {
+          "name": "DB & n8n",
+          "note": "exports"
+        },
+        {
+          "name": "Snapshot sync",
+          "note": "link-dest copy"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "auto-role",
+      "x": 76,
+      "y": 1270,
+      "role": "other",
+      "name": "Automation & Assistants",
+      "type": "CONTROL",
+      "icons": [
+        "glyph-shield"
+      ],
+      "vlan": "auto"
+    },
+    {
+      "kind": "zone",
+      "id": "z-auto",
+      "parent": "auto-role",
+      "name": "Change review & workflows",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "semaphore",
+      "parent": "z-auto",
+      "type": "CT",
+      "name": "Semaphore",
+      "icons": [
+        "glyph-app"
+      ],
+      "note": "UI & manual apply workflows"
+    },
+    {
+      "kind": "item",
+      "id": "ansible",
+      "parent": "z-auto",
+      "type": "APP",
+      "name": "Ansible",
+      "icons": [
+        "glyph-folder"
+      ],
+      "note": "inspect \u00b7 simulate \u00b7 apply"
+    },
+    {
+      "kind": "item",
+      "id": "n8n",
+      "parent": "z-auto",
+      "type": "CT",
+      "name": "n8n",
+      "icons": [
+        "glyph-cluster"
+      ],
+      "note": "Docker workflows & job radar"
+    },
+    {
+      "kind": "item",
+      "id": "hermes",
+      "parent": "z-auto",
+      "type": "VM",
+      "name": "Hermes Agent",
+      "icons": [
+        "glyph-desktop"
+      ],
+      "note": "AI assistant gateway"
+    },
+    {
+      "kind": "item",
+      "id": "relays",
+      "parent": "z-auto",
+      "type": "APP",
+      "name": "Automation & Relays",
+      "icons": [
+        "glyph-plug"
+      ],
+      "note": "telemetry checks & Python helpers",
+      "rows": [
+        {
+          "name": "Telemetry / APT",
+          "note": "CT checks"
+        },
+        {
+          "name": "Alert relay",
+          "note": "minimal errors"
+        },
+        {
+          "name": "Feed relay",
+          "note": "deduplicate"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "lab-role",
+      "x": 546,
+      "y": 1270,
+      "role": "cluster",
+      "name": "Study & Sandbox Pool",
+      "type": "SANDBOX",
+      "icons": [
+        "glyph-cluster"
+      ],
+      "vlan": "lab"
+    },
+    {
+      "kind": "zone",
+      "id": "z-lab",
+      "parent": "lab-role",
+      "name": "Isolated \u00b7 on demand",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "floci",
+      "parent": "z-lab",
+      "type": "CT",
+      "name": "Floci",
+      "icons": [
+        "glyph-docker"
+      ],
+      "note": "local cloud emulation (Docker)"
+    },
+    {
+      "kind": "item",
+      "id": "linux-lab",
+      "parent": "z-lab",
+      "type": "CT",
+      "name": "Linux Sandbox",
+      "icons": [
+        "glyph-desktop"
+      ],
+      "note": "disposable study guest"
+    },
+    {
+      "kind": "item",
+      "id": "vm-template",
+      "parent": "z-lab",
+      "type": "VM",
+      "name": "Debian Template",
+      "icons": [
+        "glyph-folder"
+      ],
+      "note": "cloud-init base image"
+    },
+    {
+      "kind": "device",
+      "id": "obs-role",
+      "x": 1016,
+      "y": 1270,
+      "role": "other",
+      "name": "Observability & Alerting",
+      "type": "MONITOR",
+      "icons": [
+        "glyph-table"
+      ],
+      "vlan": "obs"
+    },
+    {
+      "kind": "zone",
+      "id": "z-obs",
+      "parent": "obs-role",
+      "name": "Metrics, logs & probes",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "grafana",
+      "parent": "z-obs",
+      "type": "CT",
+      "name": "Grafana",
+      "icons": [
+        "glyph-table"
+      ],
+      "note": "dashboards, sample age & alerts"
+    },
+    {
+      "kind": "item",
+      "id": "loki",
+      "parent": "z-obs",
+      "type": "APP",
+      "name": "Loki + Alloy",
+      "icons": [
+        "glyph-note"
+      ],
+      "note": "log ingestion & history"
+    },
+    {
+      "kind": "item",
+      "id": "prometheus",
+      "parent": "z-obs",
+      "type": "APP",
+      "name": "Prometheus",
+      "icons": [
+        "glyph-cpu"
+      ],
+      "note": "metrics scraping & storage"
+    },
+    {
+      "kind": "item",
+      "id": "kuma",
+      "parent": "z-obs",
+      "type": "CT",
+      "name": "Uptime Kuma",
+      "icons": [
+        "glyph-antenna"
+      ],
+      "note": "probes & push heartbeats"
+    },
+    {
+      "kind": "item",
+      "id": "pulse",
+      "parent": "z-obs",
+      "type": "CT",
+      "name": "Pulse",
+      "icons": [
+        "glyph-server"
+      ],
+      "note": "hypervisor & guest monitoring"
+    },
+    {
+      "kind": "device",
       "id": "external-notify",
-      "x": 1580,
-      "y": 780,
+      "x": 1528,
+      "y": 1270,
       "role": "cloud",
       "name": "Notification Targets",
       "type": "EXTERNAL",
@@ -315,60 +638,200 @@
       "services": [
         {
           "icon": "glyph-antenna",
-          "name": "Delivery targets",
-          "note": "alerts and digests"
+          "name": "Alert destinations",
+          "note": "alerts & digests"
         }
       ]
     },
     {
-      "kind": "legend",
-      "id": "legend",
-      "x": 76,
-      "y": 760
+      "kind": "device",
+      "id": "external-sources",
+      "x": 1528,
+      "y": 1530,
+      "role": "cloud",
+      "name": "External Sources",
+      "type": "EXTERNAL",
+      "icons": [
+        "glyph-cloud"
+      ],
+      "services": [
+        {
+          "icon": "glyph-note",
+          "name": "RSS / Atom & APIs",
+          "note": "feeds & job inputs"
+        },
+        {
+          "icon": "glyph-folder",
+          "name": "Git & registries",
+          "note": "playbooks & images"
+        }
+      ]
     }
   ],
   "links": [
     {
-      "id": "flow-automation-compute",
+      "id": "lan-edge",
       "kind": "flow",
-      "a": { "node": "automation-role" },
-      "b": { "node": "compute-role" },
-      "label": "inspect / simulate"
+      "a": {
+        "node": "lan-clients"
+      },
+      "b": {
+        "node": "edge"
+      },
+      "label": "internal HTTPS"
     },
     {
-      "id": "flow-compute-observability",
-      "kind": "flow",
-      "a": { "node": "compute-role" },
-      "b": { "node": "observability-role" },
-      "label": "metrics & logs"
+      "id": "remote-edge",
+      "kind": "tunnel",
+      "a": {
+        "node": "remote-clients"
+      },
+      "b": {
+        "node": "edge"
+      },
+      "label": "mesh VPN"
     },
     {
-      "id": "flow-observability-relays",
+      "id": "edge-apps",
       "kind": "flow",
-      "a": { "node": "observability-role" },
-      "b": { "node": "relays-role" },
-      "label": "events"
+      "a": {
+        "node": "edge"
+      },
+      "b": {
+        "node": "apps-role"
+      },
+      "label": "HTTPS proxy",
+      "waypoints": [
+        {
+          "x": 1060,
+          "y": 584
+        },
+        {
+          "x": 496,
+          "y": 584
+        },
+        {
+          "x": 496,
+          "y": 820
+        }
+      ]
     },
     {
-      "id": "flow-feeds-relay",
+      "id": "edge-ai",
       "kind": "flow",
-      "a": { "node": "external-feeds" },
-      "b": { "node": "feed-relay" },
-      "label": "feeds"
+      "a": {
+        "node": "edge"
+      },
+      "b": {
+        "node": "ai-role"
+      },
+      "label": "gateway / direct",
+      "waypoints": [
+        {
+          "x": 1160,
+          "y": 608
+        },
+        {
+          "x": 730,
+          "y": 608
+        }
+      ]
     },
     {
-      "id": "flow-feed-notify",
+      "id": "apps-data",
       "kind": "flow",
-      "a": { "node": "feed-relay" },
-      "b": { "node": "external-notify" },
-      "label": "digest"
+      "a": {
+        "node": "apps-role"
+      },
+      "b": {
+        "node": "storage-role"
+      },
+      "label": "NFS & dumps",
+      "waypoints": [
+        {
+          "x": 260,
+          "y": 1226
+        },
+        {
+          "x": 1120,
+          "y": 1226
+        }
+      ]
     },
     {
-      "id": "flow-alert-notify",
+      "id": "auto-apps",
       "kind": "flow",
-      "a": { "node": "alert-relay" },
-      "b": { "node": "external-notify" },
+      "a": {
+        "node": "auto-role"
+      },
+      "b": {
+        "node": "apps-role"
+      },
+      "label": "inspect / apply"
+    },
+    {
+      "id": "ai-obs",
+      "kind": "flow",
+      "a": {
+        "node": "ai-role"
+      },
+      "b": {
+        "node": "obs-role"
+      },
+      "label": "logs & metrics",
+      "waypoints": [
+        {
+          "x": 730,
+          "y": 1196
+        },
+        {
+          "x": 1080,
+          "y": 1196
+        }
+      ]
+    },
+    {
+      "id": "storage-obs",
+      "kind": "flow",
+      "a": {
+        "node": "storage-role"
+      },
+      "b": {
+        "node": "obs-role"
+      },
+      "label": "backup status"
+    },
+    {
+      "id": "obs-notify",
+      "kind": "flow",
+      "a": {
+        "node": "obs-role"
+      },
+      "b": {
+        "node": "external-notify"
+      },
       "label": "alerts"
+    },
+    {
+      "id": "ext-auto",
+      "kind": "flow",
+      "a": {
+        "node": "external-sources"
+      },
+      "b": {
+        "node": "auto-role"
+      },
+      "label": "feeds, APIs & repos",
+      "waypoints": [
+        {
+          "x": 1528,
+          "y": 1858
+        },
+        {
+          "x": 260,
+          "y": 1858
+        }
+      ]
     }
   ]
 }

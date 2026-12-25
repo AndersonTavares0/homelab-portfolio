@@ -6,9 +6,19 @@ The five cases operate at different boundaries. The diagrams show the responsibi
 
 ## Reference architecture
 
-This illustrative model groups the roles discussed across the five case studies into logical boundaries. It does not represent a physical inventory, network layout, host count, or live deployment state.
+This logical model shows the layers and responsibilities across the homelab using generic roles. It omits addresses, guest IDs, ports, hostnames, hardware models, versions, schedules, and access rules, and does not depict a physical inventory or live operational state.
 
-![Reference homelab architecture showing generic logical roles for automation, virtualization and shared GPU compute, observability, and outbound relays, connected to external feed sources and notification targets.](assets/reference-architecture.svg)
+![Homelab reference architecture organized into seven color-coded logical planes (Edge, Apps, AI, Data, Automation, Observability, Sandbox), showing LAN and Tailscale remote clients entering via Caddy reverse proxy, local CA and DNS, and a host firewall, connected to a standalone Proxmox VE platform with six logical pools and external notification and feed sources.](assets/reference-architecture.svg)
+
+| Plane | Responsibility |
+| --- | --- |
+| **Edge** | LAN and private mesh VPN access, internal HTTPS reverse proxy, local CA/DNS, and host firewall boundary. |
+| **Apps** | Personal cloud and isolated user-managed services running in VMs and rootless Podman. |
+| **AI** | Shared GPU access arbitrated by a lifecycle controller and priority gateway in front of `llama.cpp`. |
+| **Data** | Dedicated storage volumes, NFS shares, a separate host backup target, and snapshot/export backups. |
+| **Automation** | Reviewable Ansible/Semaphore runs, n8n workflows, Hermes assistant gateway, and small Python relays. |
+| **Observability** | Logs, metrics, active probes, push heartbeats, and hypervisor monitoring with alerting. |
+| **Sandbox** | Isolated on-demand cloud emulation, disposable study guests, and a cloud-init template. |
 
 Generated with [homelab-diagram](https://github.com/Goblinmine/homelab-diagram) (MIT License) from the synthetic project file [reference-architecture.homelab.json](assets/reference-architecture.homelab.json). Exported with redaction enabled.
 
