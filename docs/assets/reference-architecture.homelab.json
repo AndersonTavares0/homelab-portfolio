@@ -1,0 +1,374 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Goblinmine/homelab-diagram/v0.6.1/schema/homelab-diagram.schema.json",
+  "schemaVersion": 3,
+  "meta": {
+    "title": "Reference Homelab Architecture",
+    "labels": [
+      "Illustrative model",
+      "Generic roles only"
+    ]
+  },
+  "redaction": {
+    "domain": true,
+    "domainPlaceholder": "example.invalid",
+    "ssidNames": true,
+    "fields": true,
+    "publicIps": true
+  },
+  "theme": "dark",
+  "vlans": [
+    {
+      "id": "control",
+      "tag": "CONTROL",
+      "name": "Automation",
+      "subnet": "",
+      "color": "#58a6ff",
+      "note": "reviewable change boundary"
+    },
+    {
+      "id": "compute",
+      "tag": "COMPUTE",
+      "name": "Workloads",
+      "subnet": "",
+      "color": "#f0883e",
+      "note": "isolated runtime roles"
+    },
+    {
+      "id": "signals",
+      "tag": "SIGNALS",
+      "name": "Observability",
+      "subnet": "",
+      "color": "#3fb950",
+      "note": "metrics, logs, heartbeats"
+    },
+    {
+      "id": "delivery",
+      "tag": "DELIVERY",
+      "name": "Relays",
+      "subnet": "",
+      "color": "#bc8cff",
+      "note": "decoupled outbound delivery"
+    }
+  ],
+  "nodes": [
+    {
+      "kind": "title",
+      "id": "title",
+      "x": 40,
+      "y": 32
+    },
+    {
+      "kind": "area",
+      "id": "lab-frame",
+      "x": 40,
+      "y": 148,
+      "name": "Illustrative Lab Environment",
+      "note": "logical roles · generic components only · not a physical inventory",
+      "w": 1448,
+      "h": 976
+    },
+    {
+      "kind": "device",
+      "id": "automation-role",
+      "x": 76,
+      "y": 224,
+      "role": "other",
+      "name": "Automation & Review",
+      "type": "ROLE",
+      "icons": [
+        "glyph-shield"
+      ],
+      "vlan": "control"
+    },
+    {
+      "kind": "zone",
+      "id": "z-change",
+      "parent": "automation-role",
+      "name": "Change workflow",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "semaphore",
+      "parent": "z-change",
+      "type": "APP",
+      "name": "Semaphore",
+      "icons": [
+        "glyph-app"
+      ],
+      "note": "launches versioned runs"
+    },
+    {
+      "kind": "item",
+      "id": "ansible",
+      "parent": "z-change",
+      "type": "APP",
+      "name": "Ansible",
+      "icons": [
+        "glyph-folder"
+      ],
+      "note": "inspect · simulate · apply"
+    },
+    {
+      "kind": "device",
+      "id": "compute-role",
+      "x": 620,
+      "y": 224,
+      "role": "server",
+      "name": "Virtualization & Shared Compute",
+      "type": "ROLE",
+      "icons": [
+        "glyph-server"
+      ],
+      "vlan": "compute"
+    },
+    {
+      "kind": "zone",
+      "id": "z-compute",
+      "parent": "compute-role",
+      "name": "Runtime platform & GPU handoff",
+      "columns": 2
+    },
+    {
+      "kind": "group",
+      "id": "grp-platform",
+      "parent": "z-compute",
+      "name": "Platform & isolation",
+      "column": 0
+    },
+    {
+      "kind": "item",
+      "id": "proxmox",
+      "parent": "grp-platform",
+      "type": "HOST",
+      "name": "Proxmox VE & Linux",
+      "icons": [
+        "glyph-cluster"
+      ],
+      "note": "VMs and containers"
+    },
+    {
+      "kind": "item",
+      "id": "containers",
+      "parent": "grp-platform",
+      "type": "POD",
+      "name": "Podman & Docker",
+      "icons": [
+        "glyph-container"
+      ],
+      "note": "isolated workloads"
+    },
+    {
+      "kind": "group",
+      "id": "grp-gpu",
+      "parent": "z-compute",
+      "name": "Shared GPU handoff",
+      "column": 1
+    },
+    {
+      "kind": "item",
+      "id": "lifecycle",
+      "parent": "grp-gpu",
+      "type": "APP",
+      "name": "Lifecycle Controller",
+      "icons": [
+        "glyph-shield"
+      ],
+      "note": "verifies ownership & cleanup"
+    },
+    {
+      "kind": "item",
+      "id": "inference",
+      "parent": "grp-gpu",
+      "type": "POD",
+      "name": "Inference Workload",
+      "icons": [
+        "glyph-gpu"
+      ],
+      "note": "one active owner at a time"
+    },
+    {
+      "kind": "device",
+      "id": "observability-role",
+      "x": 620,
+      "y": 680,
+      "role": "other",
+      "name": "Observability Stack",
+      "type": "ROLE",
+      "icons": [
+        "glyph-table"
+      ],
+      "vlan": "signals"
+    },
+    {
+      "kind": "zone",
+      "id": "z-signals",
+      "parent": "observability-role",
+      "name": "Signals & freshness",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "grafana",
+      "parent": "z-signals",
+      "type": "APP",
+      "name": "Grafana",
+      "icons": [
+        "glyph-table"
+      ],
+      "note": "values and sample age"
+    },
+    {
+      "kind": "item",
+      "id": "loki",
+      "parent": "z-signals",
+      "type": "APP",
+      "name": "Loki",
+      "icons": [
+        "glyph-note"
+      ],
+      "note": "log history"
+    },
+    {
+      "kind": "item",
+      "id": "kuma",
+      "parent": "z-signals",
+      "type": "APP",
+      "name": "Uptime Kuma",
+      "icons": [
+        "glyph-antenna"
+      ],
+      "note": "separate heartbeat receipt"
+    },
+    {
+      "kind": "device",
+      "id": "relays-role",
+      "x": 1084,
+      "y": 680,
+      "role": "other",
+      "name": "Event & Feed Relays",
+      "type": "ROLE",
+      "icons": [
+        "glyph-app"
+      ],
+      "vlan": "delivery"
+    },
+    {
+      "kind": "zone",
+      "id": "z-delivery",
+      "parent": "relays-role",
+      "name": "Outbound delivery",
+      "columns": 1
+    },
+    {
+      "kind": "item",
+      "id": "feed-relay",
+      "parent": "z-delivery",
+      "type": "APP",
+      "name": "Feed Relay",
+      "icons": [
+        "glyph-cloud"
+      ],
+      "note": "Python · select & deduplicate"
+    },
+    {
+      "kind": "item",
+      "id": "alert-relay",
+      "parent": "z-delivery",
+      "type": "APP",
+      "name": "Alert Relay",
+      "icons": [
+        "glyph-shield"
+      ],
+      "note": "Python · minimal error output"
+    },
+    {
+      "kind": "device",
+      "id": "external-feeds",
+      "x": 1580,
+      "y": 500,
+      "role": "cloud",
+      "name": "Public Feed Sources",
+      "type": "EXTERNAL",
+      "icons": [
+        "glyph-cloud"
+      ],
+      "services": [
+        {
+          "icon": "glyph-note",
+          "name": "RSS / Atom feeds",
+          "note": "external content"
+        }
+      ]
+    },
+    {
+      "kind": "device",
+      "id": "external-notify",
+      "x": 1580,
+      "y": 780,
+      "role": "cloud",
+      "name": "Notification Targets",
+      "type": "EXTERNAL",
+      "icons": [
+        "glyph-cloud"
+      ],
+      "services": [
+        {
+          "icon": "glyph-antenna",
+          "name": "Delivery targets",
+          "note": "alerts and digests"
+        }
+      ]
+    },
+    {
+      "kind": "legend",
+      "id": "legend",
+      "x": 76,
+      "y": 760
+    }
+  ],
+  "links": [
+    {
+      "id": "flow-automation-compute",
+      "kind": "flow",
+      "a": { "node": "automation-role" },
+      "b": { "node": "compute-role" },
+      "label": "inspect / simulate"
+    },
+    {
+      "id": "flow-compute-observability",
+      "kind": "flow",
+      "a": { "node": "compute-role" },
+      "b": { "node": "observability-role" },
+      "label": "metrics & logs"
+    },
+    {
+      "id": "flow-observability-relays",
+      "kind": "flow",
+      "a": { "node": "observability-role" },
+      "b": { "node": "relays-role" },
+      "label": "events"
+    },
+    {
+      "id": "flow-feeds-relay",
+      "kind": "flow",
+      "a": { "node": "external-feeds" },
+      "b": { "node": "feed-relay" },
+      "label": "feeds"
+    },
+    {
+      "id": "flow-feed-notify",
+      "kind": "flow",
+      "a": { "node": "feed-relay" },
+      "b": { "node": "external-notify" },
+      "label": "digest"
+    },
+    {
+      "id": "flow-alert-notify",
+      "kind": "flow",
+      "a": { "node": "alert-relay" },
+      "b": { "node": "external-notify" },
+      "label": "alerts"
+    }
+  ]
+}

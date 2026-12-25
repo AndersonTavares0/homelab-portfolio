@@ -54,7 +54,7 @@ Proxmox VE and Linux underpin the lab. The cases cover Podman and Docker workloa
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) for the responsibilities and boundaries in the cases.
+- [Architecture](docs/architecture.md) for the [reference diagram](docs/architecture.md#reference-architecture), responsibilities, and boundaries in the cases.
 - [Automation](docs/automation.md) and [operations](docs/operations.md) for verification and recovery practices.
 - [GPU lifecycle](docs/experiments/gpu-lab.md) for the handoff and recovery states.
 
