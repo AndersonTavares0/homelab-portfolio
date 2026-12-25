@@ -1,60 +1,61 @@
 # Homelab engineering portfolio
 
-**What proves that an infrastructure change worked?**
+**A personal infrastructure lab for testing changes, failures, and recovery.**
 
-I'm Anderson Tavares, a Software Engineering and Data Science student. I use this lab to explore what happens when an operation is interrupted, a measurement goes stale, or an integration loses a dependency.
+I'm Anderson Tavares, a Software Engineering and Data Science student. These five case studies show how I review infrastructure changes, share constrained compute, and check that signals reach the people who need them.
 
-[Case studies](#selected-engineering-work) · [Evidence guide](docs/evidence.md) · [Architecture](docs/architecture.md) · [GitHub profile](https://github.com/AndersonTavares0)
+[Explore the cases](#selected-engineering-work) · [Compare the evidence](docs/evidence.md) · [See the architecture notes](docs/architecture.md) · [GitHub profile](https://github.com/AndersonTavares0)
+
+## Project map
+
+```mermaid
+flowchart TB
+    accTitle: Homelab Portfolio Project Map
+    accDescr: The five case studies group into changing infrastructure, handing off compute, and verifying signals and delivery. The connections show reading paths through the portfolio.
+    lab["Homelab engineering"]
+    lab --- change["Change infrastructure"]
+    lab --- compute["Hand off compute"]
+    lab --- signals["Verify signals and delivery"]
+    change --- automation["Review an update"]
+    compute --- gpu["Share one GPU"]
+    signals --- telemetry["Read stale telemetry"]
+    signals --- alerts["Send a safe alert"]
+    signals --- feeds["Deliver a feed digest"]
+
+    classDef root fill:#123047,stroke:#2b7796,stroke-width:2px,color:#ffffff
+    classDef area fill:#cff4f2,stroke:#28817d,color:#0e383a
+    classDef caseStudy fill:#edf2ff,stroke:#6384bf,color:#172d55
+    class lab root
+    class change,compute,signals area
+    class automation,gpu,telemetry,alerts,feeds caseStudy
+```
 
 ## Selected engineering work
 
-### Making a safe change
+**Start here:** [Sharing a GPU safely](docs/projects/gpu-lab.md) for a recovery decision, or [Making telemetry failures visible](docs/projects/observability.md) for a worked example of a signal that can mislead.
 
-- [Automation with a review boundary](docs/projects/automation.md) separates inspecting a system, previewing an update, and applying a change.
-- [Sharing a GPU safely](docs/projects/gpu-lab.md) examines how a shared resource can change hands after an interruption.
-
-### Verifying what people receive
-
-- [Making telemetry failures visible](docs/projects/observability.md) shows why a recent measurement and a received heartbeat answer different questions.
-- [Safer alert delivery](docs/projects/alert-delivery.md) examines what a notification relay reveals on a test delivery and one simulated failure.
-- [Decoupling feed delivery from inference](docs/projects/rss-relay.md) studies what a feed relay gains and gives up when delivery and enrichment are independent.
+| Case study | Question it answers |
+| --- | --- |
+| [Automation with a review boundary](docs/projects/automation.md) | How can I preview an update before it changes a system? |
+| [Sharing a GPU safely](docs/projects/gpu-lab.md) | When is a shared resource safe to reassign after an interruption? |
+| [Making telemetry failures visible](docs/projects/observability.md) | What can I infer when a sample is stale but a heartbeat still arrives? |
+| [Safer alert delivery](docs/projects/alert-delivery.md) | What should a relay reveal when a notification fails? |
+| [Decoupling feed delivery from inference](docs/projects/rss-relay.md) | What happens when delivery has no dependency on optional enrichment? |
 
 <a name="how-the-lab-is-organized"></a>
 
 ## Choosing evidence
 
-I start with the behavior I need to see after making a change. That determines whether a check needs to observe the local operation, its consumer, or recovery after interruption.
-
-```mermaid
-flowchart TB
-    accTitle: Choosing Evidence for a Change
-    accDescr: Start with the intended outcome. Choose a check that observes local behavior, receipt by a consumer, or recovery after interruption.
-    outcome["What must work?"] --> local["Local operation"]
-    outcome --> delivery["Result reaches a consumer"]
-    outcome --> recovery["Work resumes after interruption"]
-    local --> readback["Observe the resulting state"]
-    delivery --> receipt["Verify receipt"]
-    recovery --> retry["Exercise cleanup and retry"]
-```
-
-The [evidence guide](docs/evidence.md) compares the recorded checks across the five projects and what each leaves open.
+The cases distinguish a local operation finishing, a consumer receiving its result, and a workload recovering after an interruption. The [evidence guide](docs/evidence.md#choose-the-check) shows which check answers each question and what the historical tests established.
 
 ## Technology stack
 
-| Area | Tools and techniques explored |
-| --- | --- |
-| Platform | Proxmox VE, Linux, virtual machines, and containers. |
-| Container workloads | Podman, Linux service supervision, and Docker experiments. |
-| Automation | Ansible playbooks and Semaphore for launching jobs. |
-| Observability | Grafana dashboards, Loki logs, and Uptime Kuma checks. |
-| Local compute | Model inference and interactive GPU workloads. |
-
-See [infrastructure](docs/infrastructure.md) and [service roles](docs/services.md) for context on how these tools appear in the project notes.
+Proxmox VE and Linux underpin the lab. The cases cover Podman and Docker workloads, Ansible and Semaphore automation, and observability with Grafana, Loki, and Uptime Kuma. See the [infrastructure notes](docs/infrastructure.md) and [service roles](docs/services.md) for context.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) maps the responsibilities shown in the case studies.
-- [Automation](docs/automation.md) and [operations](docs/operations.md) describe how to review changes and validate recovery.
-- [GPU lifecycle](docs/experiments/gpu-lab.md) shows the resource handoff and recovery states.
+- [Architecture](docs/architecture.md) for the [reference diagram](docs/architecture.md#reference-architecture), responsibilities, and boundaries in the cases.
+- [Automation](docs/automation.md) and [operations](docs/operations.md) for verification and recovery practices.
+- [GPU lifecycle](docs/experiments/gpu-lab.md) for the handoff and recovery states.
 
-Original text and diagrams are licensed under [CC BY 4.0](CONTENT-LICENSE.md). See [Contributing](CONTRIBUTING.md) for the publication review process.
+Original text and diagrams are licensed under [CC BY 4.0](CONTENT-LICENSE.md). See [Contributing](CONTRIBUTING.md) for publication review.
