@@ -44,13 +44,19 @@ flowchart TB
 
 <a name="how-the-lab-is-organized"></a>
 
+## Reference architecture
+
+This logical model maps the eight planes across a single standalone Proxmox VE host, keeping addresses, guest IDs, ports, hardware specs, and access rules out of public view. See the [architecture notes](docs/architecture.md#reference-architecture) for the plane summary and editable diagram source.
+
+[![Homelab logical reference architecture covering eight planes across a single standalone Proxmox VE host.](docs/assets/reference-architecture.svg)](docs/architecture.md#reference-architecture)
+
 ## Choosing evidence
 
 The cases distinguish a local operation finishing, a consumer receiving its result, and a workload recovering after an interruption. The [evidence guide](docs/evidence.md#choose-the-check) shows which check answers each question and what the historical tests established.
 
 ## Technology stack
 
-Proxmox VE and Linux underpin the lab. The cases cover Podman and Docker workloads, Ansible and Semaphore automation, and observability with Grafana, Loki, and Uptime Kuma. See the [infrastructure notes](docs/infrastructure.md) and [service roles](docs/services.md) for context.
+A standalone Proxmox VE and Linux host underpins the lab. Workloads run in VMs, LXC containers, rootless Podman, and Docker. Access uses a Caddy internal HTTPS reverse proxy, local CA/DNS, and Tailscale Serve for private remote access. Automation and workflows rely on Ansible, Semaphore, n8n, Hermes Agent, and small Python relays; shared GPU inference runs behind a lifecycle controller and priority gateway in front of `llama-server` (`llama.cpp`). Observability combines Grafana, Loki, Alloy, Prometheus, Uptime Kuma, and Pulse. On-demand cloud study uses Floci. See the [infrastructure notes](docs/infrastructure.md) and [service roles](docs/services.md) for context.
 
 ## Documentation
 
