@@ -4,6 +4,22 @@
 
 The same word, “success,” can refer to a local process finishing, a consumer receiving a result, or a system recovering after interruption. This guide identifies the observation behind each historical result and the question that remains open.
 
+## Choose the check
+
+```mermaid
+flowchart TB
+    accTitle: Choosing Evidence for a Change
+    accDescr: Start with the intended outcome. Choose a check that observes local behavior, receipt by a consumer, or recovery after interruption.
+    outcome["What must work?"] --> local["Local operation"]
+    outcome --> delivery["Result reaches a consumer"]
+    outcome --> recovery["Work resumes after interruption"]
+    local --> readback["Observe the resulting state"]
+    delivery --> receipt["Verify receipt"]
+    recovery --> retry["Exercise cleanup and retry"]
+```
+
+## Results by case
+
 | Case | Observation in the record | Separate check needed |
 | --- | --- | --- |
 | [Infrastructure automation](projects/automation.md#evidence-and-limits) | Fact collection and update simulation ran without reporting package changes or reboots. | Confirm the intended state after an apply, then exercise rollback. |
