@@ -6,9 +6,9 @@ The homelab runs on a single standalone host to experiment with Linux services, 
 
 ## Virtualization and operating systems
 
-Proxmox VE and Linux provide the hypervisor layer for virtual machines, LXC containers, and a cloud-init Debian base template. An isolated, on-demand study pool hosts disposable Linux guests and Floci for local cloud emulation without affecting running services.
+Proxmox VE and Linux provide the hypervisor layer for virtual machines, LXC containers, and a cloud-init Debian base template.
 
-The [automation case](projects/automation.md) describes a historical fact-collection and simulation run on the virtualization platform.
+The [automation case](projects/automation.md) describes a historical fact-collection and simulation run on the virtualization platform, and [rightsizing the stack](projects/rightsizing-the-stack.md) covers why earlier on-demand sandbox guests were retired to reclaim host resources.
 
 ## Access and ingress
 
@@ -16,7 +16,7 @@ LAN clients reach services through a local gateway and an internal HTTPS reverse
 
 ## Containers, apps, and shared compute
 
-User-facing workloads run across dedicated VMs (such as Nextcloud and a rootless Podman/Quadlet host) and LXC containers (including Docker-backed workflows such as n8n). Productivity and utility apps include Glance, Excalidraw, Draw.io, SearXNG, JobSync, and qBittorrent.
+User-facing workloads run across dedicated VMs (such as Nextcloud and a rootless Podman/Quadlet host) and LXC containers. Active productivity and utility apps include Glance, Excalidraw, JobSync, and qBittorrent. Automation and operational helpers rely on Ansible with `systemd timers`, dedicated lightweight Python bots and relays, and OpenBot with read-only MCP diagnostics.
 
 For AI workloads, a lifecycle controller and priority gateway coordinate shared access to a single dedicated GPU in front of `llama-server` (`llama.cpp`) so interactive GPU Lab experiments and inference take turns safely. The [GPU Lab walkthrough](experiments/gpu-lab.md) explains the handoff, reuse criteria, and what happens when cleanup cannot be verified.
 

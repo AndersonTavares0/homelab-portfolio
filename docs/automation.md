@@ -6,7 +6,7 @@ A repeatable operation should make its effect clear before it runs. The document
 
 ## Documented workflow
 
-Semaphore launches versioned Ansible playbooks in this design. The diagram generalizes how each kind of operation is reviewed.
+Versioned `Ansible` playbooks run on a schedule via `systemd timers` for read-only inspection and audit tasks, and manually for approved applies (earlier runs used `Semaphore` as a web runner before the stack was simplified; see [Rightsizing the stack](projects/rightsizing-the-stack.md)). The diagram generalizes how each kind of operation is reviewed.
 
 ```mermaid
 flowchart TB

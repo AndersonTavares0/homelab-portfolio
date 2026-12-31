@@ -9,6 +9,7 @@ These are practices illustrated by the homelab's case studies. The evidence desc
 | Question | Practice | Example |
 | --- | --- | --- |
 | What does the change affect? | Define the scope and inspect or simulate independently of the apply step. | [Automation](projects/automation.md) |
+| Is a service worth its resource and maintenance cost? | Audit actual usage against memory, disk, and upkeep overhead; replace heavy UIs with focused primitives while keeping alerts and boundaries. | [Rightsizing the stack](projects/rightsizing-the-stack.md) |
 | Did the change work at the consumer? | Check the observed result separately from a successful local process. | [Observability](projects/observability.md) |
 | Can the system recover after interruption? | Establish a known state and verify cleanup before another workload starts. | [GPU Lab](projects/gpu-lab.md) |
 | Do failures expose sensitive data? | Exercise the error path with synthetic values before trusting the integration. | [Alert delivery](projects/alert-delivery.md) |
