@@ -2,7 +2,7 @@
 
 **A personal infrastructure lab for testing changes, failures, and recovery.**
 
-I'm Anderson Tavares, a Software Engineering and Data Science student. These five case studies show how I review infrastructure changes, share constrained compute, and check that signals reach the people who need them.
+I'm Anderson Tavares, a Software Engineering and Data Science student. These six case studies show how I review infrastructure changes, rightsize a constrained stack, share compute safely, and check that signals reach the people who need them.
 
 [Explore the cases](#selected-engineering-work) · [Compare the evidence](docs/evidence.md) · [See the architecture notes](docs/architecture.md) · [GitHub profile](https://github.com/AndersonTavares0)
 
@@ -11,12 +11,13 @@ I'm Anderson Tavares, a Software Engineering and Data Science student. These fiv
 ```mermaid
 flowchart TB
     accTitle: Homelab Portfolio Project Map
-    accDescr: The five case studies group into changing infrastructure, handing off compute, and verifying signals and delivery. The connections show reading paths through the portfolio.
+    accDescr: The six case studies group into changing infrastructure, handing off compute, and verifying signals and delivery. The connections show reading paths through the portfolio.
     lab["Homelab engineering"]
     lab --- change["Change infrastructure"]
     lab --- compute["Hand off compute"]
     lab --- signals["Verify signals and delivery"]
     change --- automation["Review an update"]
+    change --- rightsizing["Rightsize the stack"]
     compute --- gpu["Share one GPU"]
     signals --- telemetry["Read stale telemetry"]
     signals --- alerts["Send a safe alert"]
@@ -27,7 +28,7 @@ flowchart TB
     classDef caseStudy fill:#edf2ff,stroke:#6384bf,color:#172d55
     class lab root
     class change,compute,signals area
-    class automation,gpu,telemetry,alerts,feeds caseStudy
+    class automation,rightsizing,gpu,telemetry,alerts,feeds caseStudy
 ```
 
 ## Selected engineering work
@@ -37,6 +38,7 @@ flowchart TB
 | Case study | Question it answers |
 | --- | --- |
 | [Automation with a review boundary](docs/projects/automation.md) | How can I preview an update before it changes a system? |
+| [Rightsizing the stack](docs/projects/rightsizing-the-stack.md) | How do you cut resource overhead on a single host without losing observability or safety? |
 | [Sharing a GPU safely](docs/projects/gpu-lab.md) | When is a shared resource safe to reassign after an interruption? |
 | [Making telemetry failures visible](docs/projects/observability.md) | What can I infer when a sample is stale but a heartbeat still arrives? |
 | [Safer alert delivery](docs/projects/alert-delivery.md) | What should a relay reveal when a notification fails? |
@@ -46,9 +48,9 @@ flowchart TB
 
 ## Reference architecture
 
-This logical model maps the eight planes across a single standalone Proxmox VE host, keeping addresses, guest IDs, ports, hardware specs, and access rules out of public view. See the [architecture notes](docs/architecture.md#reference-architecture) for the plane summary and editable diagram source.
+This logical model maps the logical planes across a single standalone Proxmox VE host, keeping addresses, guest IDs, ports, hardware specs, and access rules out of public view. See the [architecture notes](docs/architecture.md#reference-architecture) for the plane summary and editable diagram source.
 
-[![Homelab logical reference architecture covering eight planes across a single standalone Proxmox VE host.](docs/assets/reference-architecture.svg)](docs/architecture.md#reference-architecture)
+[![Homelab logical reference architecture across a single standalone Proxmox VE host.](docs/assets/reference-architecture.svg)](docs/architecture.md#reference-architecture)
 
 ## Choosing evidence
 
@@ -56,7 +58,7 @@ The cases distinguish a local operation finishing, a consumer receiving its resu
 
 ## Technology stack
 
-A standalone Proxmox VE and Linux host underpins the lab. Workloads run in VMs, LXC containers, rootless Podman, and Docker. Access uses a Caddy internal HTTPS reverse proxy, local CA/DNS, and Tailscale Serve for private remote access. Automation and workflows rely on Ansible, Semaphore, n8n, Hermes Agent, and small Python relays; shared GPU inference runs behind a lifecycle controller and priority gateway in front of `llama-server` (`llama.cpp`). Observability combines Grafana, Loki, Alloy, Prometheus, Uptime Kuma, and Pulse. On-demand cloud study uses Floci. See the [infrastructure notes](docs/infrastructure.md) and [service roles](docs/services.md) for context.
+A standalone Proxmox VE and Linux host underpins the lab. Workloads run in VMs, LXC containers, and rootless Podman. Access uses a Caddy internal HTTPS reverse proxy, local CA/DNS, and Tailscale Serve for private remote access. Automation and workflows rely on Ansible with `systemd timers`, dedicated lightweight Python bots and relays, and OpenBot with read-only MCP diagnostics; shared GPU inference runs behind a lifecycle controller and priority gateway in front of `llama-server` (`llama.cpp`). Observability combines Prometheus, Loki with Loki Ruler, Alertmanager, Fluent Bit, Glance, Uptime Kuma, and Pulse. See the [infrastructure notes](docs/infrastructure.md), [service roles](docs/services.md), and the [rightsizing case study](docs/projects/rightsizing-the-stack.md) for context on how the stack evolved.
 
 ## Documentation
 

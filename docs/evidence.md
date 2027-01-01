@@ -23,6 +23,7 @@ flowchart TB
 | Case | Observation in the record | Separate check needed |
 | --- | --- | --- |
 | [Infrastructure automation](projects/automation.md#evidence-and-limits) | Fact collection and update simulation ran without reporting package changes or reboots. | Confirm the intended state after an apply, then exercise rollback. |
+| [Rightsizing the stack](projects/rightsizing-the-stack.md#evidence-and-limits) | Sequential replacements verified that Prometheus scrapes, Fluent Bit log delivery to Loki, Alertmanager/Loki Ruler notifications, and scheduled Ansible checks continued working. | Observe whether CLI and PromQL/LogQL workflows remain ergonomic during a multi-service incident. |
 | [Shared GPU](projects/gpu-lab.md#evidence-and-limits) | Recovery checks covered interruption, delayed release, and reacquisition. | Complete a normal workload after recovering and verify its result. |
 | [Observability](projects/observability.md#evidence-and-limits) | A manual collection succeeded. The records also describe corrections to a heartbeat path and a dashboard query. | Repeat checks at the consumer to establish delivery and freshness over time. |
 | [Alert delivery](projects/alert-delivery.md#evidence-and-limits) | A test notification and a simulated failure exercised two paths. | Verify receipt and review what each additional failure case exposes. |
